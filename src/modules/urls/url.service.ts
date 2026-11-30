@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { CreateUrlDto } from './dto/create-url.dto';
 import { randomBytes } from 'node:crypto';
@@ -32,5 +32,16 @@ export class UrlService {
         throw e;
       }
     }
+  }
+
+  async redirectUrl(code: string): Promise<string> {
+    const url = await this.prismaService.url.findUnique({
+      where: { shortCode: code },
+    });
+
+    if (url === null) {
+      throw new NotFoundException('URL não encontrada!');
+    }
+    return url.originalUrl;
   }
 }
