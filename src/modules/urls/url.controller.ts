@@ -1,0 +1,21 @@
+import { Body, Controller, Get, Param, Post, Res } from '@nestjs/common';
+import { CreateUrlDto } from './dto/create-url.dto';
+import { UrlService } from './url.service';
+import { RedirectParamsDto } from './dto/redirect-params.dto';
+import type { Response } from 'express';
+
+@Controller('url')
+export class UrlController {
+  constructor(private readonly urlService: UrlService) {}
+  @Post()
+  create(@Body() dto: CreateUrlDto) {
+    return this.urlService.create(dto);
+  }
+
+  @Get(':code')
+  async redirectUrl(@Param() code: RedirectParamsDto, @Res() res: Response) {
+    const originalUrl = await this.urlService.redirectUrl(code.code);
+
+    return res.redirect(originalUrl);
+  }
+}

@@ -1,0 +1,47 @@
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { PrismaService } from 'src/prisma/prisma.service';
+import { CreateUrlDto } from './dto/create-url.dto';
+import { randomBytes } from 'node:crypto';
+import { chars } from 'src/consts';
+import { Prisma, Url } from 'src/generated/prisma/client';
+
+@Injectable()
+export class UrlService {
+  constructor(private readonly prismaService: PrismaService) {}
+
+  async create(dto: CreateUrlDto): Promise<Url | undefined> {
+    const bytes = randomBytes(8);
+    let code = '';
+
+    for (let i = 0; i < 8; i++) {
+      code += chars[bytes[i] % chars.length];
+    }
+
+    for (let j = 0; j < 5; j++) {
+      try {
+        return this.prismaService.url.create({
+          data: { ...dto, shortCode: code },
+        });
+      } catch (e) {
+        if (
+          e instanceof Prisma.PrismaClientKnownRequestError &&
+          e.code === 'P2002'
+        ) {
+          continue;
+        }
+        throw e;
+      }
+    }
+  }
+
+  async redirectUrl(code: string): Promise<string> {
+    const url = await this.prismaService.url.findUnique({
+      where: { shortCode: code },
+    });
+
+    if (url === null) {
+      throw new NotFoundException('URL não encontrada!');
+    }
+    return url.originalUrl;
+  }
+}
