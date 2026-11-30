@@ -9,7 +9,7 @@ import { Prisma, Url } from 'src/generated/prisma/client';
 export class UrlService {
   constructor(private readonly prismaService: PrismaService) {}
 
-  async create(dto: CreateUrlDto) {
+  async create(dto: CreateUrlDto): Promise<Url | undefined> {
     const bytes = randomBytes(8);
     let code = '';
 
