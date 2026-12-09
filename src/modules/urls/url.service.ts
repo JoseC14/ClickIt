@@ -9,7 +9,7 @@ import { Prisma, Url } from 'src/generated/prisma/client';
 export class UrlService {
   constructor(private readonly prismaService: PrismaService) {}
 
-  async create(dto: CreateUrlDto): Promise<Url | undefined> {
+  async create(dto: CreateUrlDto): Promise<string | undefined> {
     const bytes = randomBytes(8);
     let code = '';
 
@@ -19,9 +19,11 @@ export class UrlService {
 
     for (let j = 0; j < 5; j++) {
       try {
-        return this.prismaService.url.create({
+        const url = await this.prismaService.url.create({
           data: { ...dto, shortCode: code },
         });
+
+        return url.shortCode;
       } catch (e) {
         if (
           e instanceof Prisma.PrismaClientKnownRequestError &&
