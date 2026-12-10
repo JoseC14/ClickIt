@@ -16,6 +16,6 @@ model Url{
   id Int @id @default(autoincrement())
   createdAt DateTime @default(now())
   originalUrl String 
-  shortCode String
-  clicks Int
+  shortCode String @unique @db.Char(8)
+  clicks Int?
 }
