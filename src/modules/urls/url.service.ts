@@ -46,4 +46,14 @@ export class UrlService {
     }
     return url.originalUrl;
   }
+
+  async list(page: number) {
+    const items = await this.prismaService.url.findMany({
+      skip: (page - 1) * 10,
+      take: 10,
+      orderBy: { id: 'asc' },
+    });
+
+    return items;
+  }
 }

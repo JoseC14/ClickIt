@@ -1,4 +1,12 @@
-import { Body, Controller, Get, Param, Post, Res } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseIntPipe,
+  Post,
+  Res,
+} from '@nestjs/common';
 import { CreateUrlDto } from './dto/create-url.dto';
 import { UrlService } from './url.service';
 import { RedirectParamsDto } from './dto/redirect-params.dto';
@@ -17,5 +25,10 @@ export class UrlController {
     const originalUrl = await this.urlService.redirectUrl(code.code);
 
     return res.redirect(originalUrl);
+  }
+
+  @Get('/list/:page')
+  async list(@Param('page', ParseIntPipe) page: number) {
+    return await this.urlService.list(page);
   }
 }
