@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, UseGuards } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { CreateUrlDto } from './dto/create-url.dto';
 import { randomBytes } from 'node:crypto';
@@ -45,5 +45,19 @@ export class UrlService {
       throw new NotFoundException('URL não encontrada!');
     }
     return url.originalUrl;
+  }
+
+  async list(page: number): Promise<Url[]> {
+    const items = await this.prismaService.url.findMany({
+      skip: (page - 1) * 10,
+      take: 10,
+      orderBy: { id: 'asc' },
+    });
+
+    if (items == null) {
+      throw new NotFoundException('Nenhuma URL Cadastrada!');
+    }
+
+    return items;
   }
 }
