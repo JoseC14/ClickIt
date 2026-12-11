@@ -47,7 +47,7 @@ export class UrlService {
     return url.originalUrl;
   }
 
-  async list(page: number) {
+  async list(page: number): Promise<Url[]> {
     const items = await this.prismaService.url.findMany({
       skip: (page - 1) * 10,
       take: 10,
@@ -57,6 +57,7 @@ export class UrlService {
     if (items == null) {
       throw new NotFoundException('Nenhuma URL Cadastrada!');
     }
+
     return items;
   }
 }
