@@ -54,6 +54,9 @@ export class UrlService {
       orderBy: { id: 'asc' },
     });
 
+    if (items == null) {
+      throw new NotFoundException('Nenhuma URL Cadastrada!');
+    }
     return items;
   }
 }
